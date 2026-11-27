@@ -1,0 +1,8 @@
+flask
+flask-cors
+flask-login
+bcrypt
+paho-mqtt
+python-dotenv
+SpeechRecognition
+audioread

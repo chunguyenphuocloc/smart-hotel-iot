@@ -1,0 +1,27 @@
+# Python & Flask
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets, private keys, and runtime databases
+.env
+secrets.h
+*.db
+*.sqlite
+*.sqlite3
+*.key
+client.crt
+*.jks
+*.keystore
+
+# Node / React Native / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+~$*

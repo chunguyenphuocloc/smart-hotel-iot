@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Lộc Hotel IoT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(248, 250, 252, 0.6) 100%), 
+                              url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1600');
+            background-size: cover;
+            background-position: center;
+        }
+        .luxury-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 20px 40px -15px rgba(212, 175, 55, 0.15), 0 15px 25px -10px rgba(15, 23, 42, 0.05);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center relative px-4 py-8">
+    <div class="w-full max-w-md luxury-card rounded-3xl p-8 z-10 relative overflow-hidden">
+        <!-- Gold line accent -->
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-amber-300 via-yellow-500 to-amber-600"></div>
+
+        <div class="text-center mb-8">
+            <div class="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-600 items-center justify-center text-white font-black text-2xl shadow-md shadow-amber-500/20 mb-4 select-none">
+                L
+            </div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight">Lộc Hotel IoT</h1>
+            <p class="text-[10px] text-amber-600 font-extrabold uppercase tracking-widest mt-2">
+                Hệ Thống Điều Khiển Phòng Thông Minh
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="bg-red-50 text-red-700 border border-red-200/60 rounded-2xl px-4 py-3 mb-5 text-sm flex items-center gap-3">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <span class="font-medium">{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login" class="space-y-5">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Tên Đăng Nhập</label>
+                <input name="username" type="text" required
+                    class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all duration-200 font-medium"
+                    placeholder="admin / staff / guest">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Mật Khẩu</label>
+                <input name="password" type="password" required
+                    class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all duration-200 font-medium"
+                    placeholder="••••••••">
+            </div>
+
+            <button type="submit"
+                class="w-full py-3.5 bg-gradient-to-r from-amber-500 via-yellow-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-white rounded-2xl font-bold transition duration-200 shadow-lg shadow-amber-600/20 hover:shadow-amber-600/30">
+                Đăng Nhập
+            </button>
+        </form>
+
+        <div class="mt-8 text-[11px] text-slate-500 border-t border-slate-200/80 pt-5 space-y-2">
+            <p class="font-bold text-slate-600 uppercase tracking-wider mb-2">Tài Khoản Thử Nghiệm:</p>
+            <div class="grid grid-cols-3 gap-2 text-slate-700">
+                <div class="bg-white/80 p-2 rounded-xl border border-slate-200/60 text-center shadow-sm">
+                    <p class="font-bold text-slate-800">Admin</p>
+                    <p class="text-[9px] text-slate-400 mt-0.5 font-medium">admin / admin123</p>
+                </div>
+                <div class="bg-white/80 p-2 rounded-xl border border-slate-200/60 text-center shadow-sm">
+                    <p class="font-bold text-slate-800">Staff</p>
+                    <p class="text-[9px] text-slate-400 mt-0.5 font-medium">staff / staff123</p>
+                </div>
+                <div class="bg-white/80 p-2 rounded-xl border border-slate-200/60 text-center shadow-sm">
+                    <p class="font-bold text-slate-800">Guest</p>
+                    <p class="text-[9px] text-slate-400 mt-0.5 font-medium">guest / guest123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

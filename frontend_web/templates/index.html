@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en" class="transition-colors duration-200">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lộc Hotel - IoT Management Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'%3E%3Cpath d='M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --sidebar-width: 288px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+            background-image: radial-gradient(circle at 80% 10%, rgba(212, 175, 55, 0.04) 0%, transparent 60%),
+                              radial-gradient(circle at 10% 80%, rgba(212, 175, 55, 0.02) 0%, transparent 60%);
+            background-color: #f8fafc;
+        }
+        .dark body {
+            background-color: #0c111d;
+            background-image: radial-gradient(circle at 80% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
+                              radial-gradient(circle at 10% 80%, rgba(212, 175, 55, 0.03) 0%, transparent 60%);
+        }
+
+        /* Glassmorphic Luxury Cards & Panels */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 1.5rem;
+            padding: 1.75rem;
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.06), 0 1px 3px rgba(15, 23, 42, 0.01);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .stat-card {
+            background: rgba(26, 33, 48, 0.65);
+            backdrop-filter: blur(16px);
+            border-color: rgba(212, 175, 55, 0.15);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(212, 175, 55, 0.16);
+            border-color: rgba(212, 175, 55, 0.6);
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 1.5rem;
+            padding: 1.75rem;
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .panel {
+            background: rgba(26, 33, 48, 0.65);
+            backdrop-filter: blur(16px);
+            border-color: rgba(212, 175, 55, 0.15);
+            box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6);
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1e293b;
+            letter-spacing: -0.02em;
+        }
+        .dark .panel-title {
+            color: #f8fafc;
+        }
+
+        /* Top Navigation buttons */
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.1rem;
+            border-radius: 9999px;
+            color: #475569;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-size: 0.875rem;
+            border: 1px solid transparent;
+        }
+        .nav-btn:hover {
+            background: rgba(212, 175, 55, 0.08);
+            color: #b89742;
+            transform: translateY(-1px);
+        }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #d4af37, #b89742);
+            color: white !important;
+            box-shadow: 0 4px 12px -3px rgba(212, 175, 55, 0.45);
+        }
+
+
+        /* Luxury Room Cards - Pearl & Gold style */
+        .room-card {
+            border-width: 1px;
+            border-radius: 1.15rem;
+            padding: 1rem 0.85rem;
+            min-height: 5.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-style: solid;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 10px -2px rgba(212, 175, 55, 0.05);
+            background: #ffffff;
+        }
+        .dark .room-card {
+            background: #151b27;
+        }
+        .room-card::after {
+            content: '';
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            top: 10px;
+            right: 10px;
+        }
+
+        /* State colors & gold highlights */
+        .room-card.bg-green-50 {
+            border-color: rgba(16, 185, 129, 0.3) !important;
+            color: #065f46;
+        }
+        .dark .room-card.dark\:bg-green-950\/20 {
+            border-color: rgba(16, 185, 129, 0.4) !important;
+            color: #34d399;
+        }
+        .room-card.bg-green-50::after { background-color: #10b981; box-shadow: 0 0 8px #10b981; }
+
+        .room-card.bg-blue-50 {
+            border-color: rgba(212, 175, 55, 0.7) !important; /* Gold for Occupied rooms */
+            color: #a16207;
+            background: rgba(254, 252, 232, 0.6);
+        }
+        .dark .room-card.dark\:bg-blue-950\/20 {
+            border-color: rgba(212, 175, 55, 0.7) !important;
+            color: #fbbf24;
+            background: rgba(184, 151, 66, 0.1);
+        }
+        .room-card.bg-blue-50::after { background-color: #d4af37; box-shadow: 0 0 8px #d4af37; }
+
+        .room-card.bg-orange-50 {
+            border-color: rgba(59, 130, 246, 0.3) !important;
+            color: #1e40af;
+        }
+        .dark .room-card.dark\:bg-orange-950\/20 {
+            border-color: rgba(59, 130, 246, 0.4) !important;
+            color: #60a5fa;
+        }
+        .room-card.bg-orange-50::after { background-color: #3b82f6; box-shadow: 0 0 8px #3b82f6; }
+
+        .room-card.bg-red-50 {
+            border-color: rgba(239, 68, 68, 0.3) !important;
+            color: #991b1b;
+        }
+        .dark .room-card.dark\:bg-red-950\/20 {
+            border-color: rgba(239, 68, 68, 0.4) !important;
+            color: #f87171;
+        }
+        .room-card.bg-red-50::after { background-color: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+        .room-card:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 12px 25px -8px rgba(212, 175, 55, 0.25);
+            border-color: rgba(212, 175, 55, 0.8) !important;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 0.75rem;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        /* Modern Table styling */
+        .table-soft {
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+        }
+        .table-soft th {
+            background: #f8fafc;
+            color: #b45309;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.2);
+        }
+        .dark .table-soft th {
+            background: #1e293b;
+            color: #f59e0b;
+            border-bottom-color: rgba(212, 175, 55, 0.15);
+        }
+        .table-soft td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+            font-size: 0.875rem;
+            color: #475569;
+        }
+        .dark .table-soft td {
+            border-color: rgba(51, 65, 85, 0.4);
+            color: #cbd5e1;
+        }
+        .table-soft tr:hover td {
+            background-color: rgba(212, 175, 55, 0.02);
+        }
+        .dark .table-soft tr:hover td {
+            background-color: rgba(212, 175, 55, 0.05);
+        }
+
+        .loading-card {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px dashed rgba(212, 175, 55, 0.3);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            color: #b45309;
+            text-align: center;
+            font-weight: 500;
+        }
+        .dark .loading-card {
+            background: rgba(30, 41, 59, 0.2);
+            border-color: rgba(212, 175, 55, 0.15);
+            color: #f59e0b;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.25);
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.4);
+        }
+
+        @media (max-width: 900px) {
+            aside {
+                width: 240px !important;
+            }
+            header {
+                padding-left: 1.5rem !important;
+                padding-right: 1.5rem !important;
+            }
+            .content-wrap {
+                padding: 1.5rem !important;
+            }
+        }
+    </style>
+    <script>
+        // Force light mode for Luxury White & Gold theme
+        (function() {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        })();
+    </script>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+    <div class="min-h-screen flex flex-col bg-[#fcfbfa]">
+        <!-- Top Navigation Bar -->
+        <header class="bg-white border-b border-amber-200/50 px-8 py-4 sticky top-0 z-30 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <!-- Redesigned Premium Logo -->
+                <div class="flex items-center gap-3 select-none">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-500 to-amber-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-amber-500/20">
+                        L
+                    </div>
+                    <div>
+                        <h1 class="text-base font-black tracking-tight text-slate-900 leading-none">LỘC HOTEL</h1>
+                        <p class="text-[9px] text-amber-600 font-extrabold uppercase tracking-widest mt-1">HOTEL & IOT SYSTEM</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Links (Horizontal Flex Container) -->
+                <nav class="hidden md:flex items-center gap-2">
+                    <button onclick="showPage('overview')" class="nav-btn active">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="showPage('rooms')" class="nav-btn">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        <span>Rooms</span>
+                    </button>
+                    <button onclick="showPage('roomDetail')" class="nav-btn">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <span>Room Detail</span>
+                    </button>
+                    <button onclick="showPage('booking')" class="nav-btn">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span>Booking</span>
+                    </button>
+                    <button onclick="showPage('energy')" class="nav-btn">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        <span>Energy</span>
+                    </button>
+                    <button onclick="showPage('alerts')" class="nav-btn">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        <span>Alerts</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Notification Bell -->
+                <button class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600 transition shadow-sm relative">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                    </svg>
+                    <span id="activeAlertBadge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white hidden animate-pulse"></span>
+                </button>
+
+                <!-- User profile widget -->
+                <div class="flex items-center gap-3 pl-3 border-l border-slate-200">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-yellow-500 to-amber-600 flex items-center justify-center text-white font-extrabold shadow-md shadow-amber-500/20 text-xs tracking-wider select-none">
+                        {{ username[:2]|upper }}
+                    </div>
+                    <div class="hidden sm:block text-left text-xs">
+                        <p class="font-bold text-slate-900 leading-tight">{{ username }}</p>
+                        <div class="flex items-center gap-1.5 mt-0.5 leading-none">
+                            <span class="text-[9px] text-amber-600 font-bold uppercase">{{ role }}</span>
+                            <span class="text-slate-300">•</span>
+                            <a href="/logout" class="text-[9px] text-red-500 hover:text-red-600 font-bold hover:underline">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 md:p-8 max-w-[1600px] w-full mx-auto transition-all duration-200">
+            <!-- Dynamic Page Header -->
+            <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-amber-100/50 pb-4">
+                <div>
+                    <h2 id="pageTitle" class="text-2xl font-black text-slate-900">Dashboard Overview</h2>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Lộc Hotel Luxury Room Control System (ESP8266 IoT Prototype)
+                    </p>
+                </div>
+                <div class="text-right text-[10px] text-slate-400 font-semibold space-x-3">
+                    <span><b>Scale:</b> 10 Floors / 200 Rooms</span>
+                    <span>•</span>
+                    <span><b>Prototype:</b> Room 101</span>
+                    <span>•</span>
+                    <span><b>Mode:</b> Physical + Simulator</span>
+                </div>
+            </div>
+                <!-- Overview Page -->
+                <section id="page-overview" class="page-section space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left Side: Main Column (2/3 width) -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Premium Room Photo Card -->
+                            <div class="relative rounded-3xl overflow-hidden bg-white border border-slate-200/60 flex flex-col shadow-sm">
+                                <div class="relative h-64 w-full">
+                                    <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200" class="w-full h-full object-cover" alt="Luxury Room">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent"></div>
+                                    <div class="absolute top-4 left-4 flex gap-2">
+                                        <span class="bg-white/95 text-slate-800 text-[10px] font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1"><svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg> 400 sq. ft</span>
+                                        <span class="bg-white/95 text-slate-800 text-[10px] font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1"><svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg> Deluxe King</span>
+                                        <span class="bg-white/95 text-slate-800 text-[10px] font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1"><svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6H11l-1-1H5v5m0-5h6.5l1 1H21l-3-6 3-6H11l-1-1H5v5"></path></svg> 3rd Floor</span>
+                                    </div>
+                                    <div class="absolute bottom-5 left-6 text-white">
+                                        <h2 class="text-2xl font-black tracking-tight leading-none">Phòng Nghỉ & Chi Tiết Điều Khiển</h2>
+                                        <p class="text-slate-200 text-xs mt-2 font-medium">Bố cục hệ thống quản trị trung tâm Lộc Hotel IoT</p>
+                                    </div>
+                                </div>
+                                <div class="p-6">
+                                    <h4 class="text-xs font-bold text-amber-600 uppercase tracking-widest mb-1.5">Tổng quan Lộc Hotel</h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed">
+                                        Chào mừng đến với hệ thống quản trị trung tâm IoT của <b>Lộc Hotel</b>. Ở đây bạn có thể giám sát trạng thái năng lượng, quản lý số lượng phòng khả dụng, kiểm tra các cảm biến vật lý ESP8266 và điều khiển các thiết bị trần, thiết bị phụ trợ từ xa qua MQTT một cách mượt mà và trực tiếp.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Live Energy Consumption Chart panel -->
+                            <div class="panel flex flex-col justify-between">
+                                <div class="flex justify-between items-center mb-4">
+                                    <div>
+                                        <h3 class="font-extrabold text-slate-900 text-lg">Điện Năng Tiêu Thụ Live</h3>
+                                        <p class="text-xs text-slate-400 mt-0.5">Thời gian thực đồng bộ IoT (Wh)</p>
+                                    </div>
+                                    <button onclick="showPage('energy')" class="text-xs font-bold text-amber-600 hover:underline">Chi tiết &rarr;</button>
+                                </div>
+                                <div class="relative h-64 w-full">
+                                    <canvas id="energyFloorChart" class="w-full h-full"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Occupancy by Room Type (Wide) -->
+                            <div class="panel flex flex-col justify-between">
+                                <div class="flex justify-between items-center mb-4">
+                                    <div>
+                                        <h3 class="font-extrabold text-slate-900 text-lg">Đặt Phòng Theo Loại</h3>
+                                        <p class="text-xs text-slate-400 mt-0.5">Số lượng khách đặt theo từng hạng phòng</p>
+                                    </div>
+                                </div>
+                                <div class="relative h-48 w-full">
+                                    <canvas id="roomOccupancyChart" class="w-full h-full"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity Table -->
+                            <div class="panel">
+                                <h3 class="panel-title mb-4">Hoạt Động Gần Đây</h3>
+                                <div id="recentActivity" class="space-y-3">
+                                    <div class="loading-card">Đang tải hoạt động...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Secondary Column (1/3 width) -->
+                        <div class="space-y-6">
+                            <!-- Stacked Stat Cards -->
+                            <div class="space-y-4">
+                                <!-- Revenue -->
+                                <div class="bg-white border border-slate-200/60 rounded-2xl p-5 flex justify-between items-center shadow-sm hover:translate-y-[-2px] transition duration-200">
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tổng Doanh Thu</p>
+                                        <h3 id="statRevenue" class="text-2xl font-black text-slate-950 mt-1">0 đ</h3>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                    </div>
+                                </div>
+                                <!-- Electric Cost -->
+                                <div class="bg-white border border-slate-200/60 rounded-2xl p-5 flex justify-between items-center shadow-sm hover:translate-y-[-2px] transition duration-200">
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Chi Phí Điện</p>
+                                        <h3 id="statElectricCost" class="text-2xl font-black text-slate-950 mt-1">0 đ</h3>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                    </div>
+                                </div>
+                                <!-- Active Alerts -->
+                                <div class="bg-white border border-slate-200/60 rounded-2xl p-5 flex justify-between items-center shadow-sm hover:translate-y-[-2px] transition duration-200">
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Cảnh Báo Hệ Thống</p>
+                                        <h3 id="statActiveAlerts" class="text-2xl font-black text-slate-950 mt-1">0 issues</h3>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-650">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Room Availability (Narrow) -->
+                            <div class="panel flex flex-col justify-between">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="font-extrabold text-slate-900 text-lg">Khả Dụng Phòng</h3>
+                                    <button onclick="showPage('rooms')" class="text-xs font-bold text-amber-600 hover:underline">Chi tiết &rarr;</button>
+                                </div>
+                                <div class="flex flex-row items-center justify-between gap-4 py-2">
+                                    <div class="w-28 h-28 relative flex-shrink-0">
+                                        <canvas id="roomStatusChart"></canvas>
+                                    </div>
+                                    <div id="roomStatusLegend" class="flex-1 space-y-2 text-xs font-semibold text-slate-600">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                                                <span>Occupied</span>
+                                            </div>
+                                            <span id="legend-occupied" class="font-black text-slate-950">0</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                                                <span>Available</span>
+                                            </div>
+                                            <span id="legend-available" class="font-black text-slate-950">0</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                                                <span>Cleaning</span>
+                                            </div>
+                                            <span id="legend-cleaning" class="font-black text-slate-950">0</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                                                <span>Maintenance</span>
+                                            </div>
+                                            <span id="legend-maintenance" class="font-black text-slate-950">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- IoT Endpoints -->
+                            <div class="panel flex flex-col justify-between">
+                                <h3 class="font-extrabold text-slate-900 text-base mb-3">Thiết Bị IoT Đầu Cuối</h3>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-amber-50/50 border border-amber-100/50 rounded-xl p-3 flex items-center gap-3">
+                                        <div class="text-amber-600">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                        </div>
+                                        <div>
+                                            <span id="endpointActiveCount" class="block text-lg font-black text-slate-900 leading-none">0</span>
+                                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active</span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center gap-3">
+                                        <div class="text-slate-400">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                                        </div>
+                                        <div>
+                                            <span id="endpointIdleCount" class="block text-lg font-black text-slate-900 leading-none">0</span>
+                                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Idle</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recent System Alerts -->
+                            <div class="panel flex flex-col justify-between">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h3 class="font-extrabold text-slate-900 text-base">Cảnh Báo Gần Đây</h3>
+                                    <button onclick="showPage('alerts')" class="text-xs font-bold text-amber-600 hover:underline">Xem hết &rarr;</button>
+                                </div>
+                                <div id="dashboardAlertsSummary" class="text-sm py-2">
+                                    <div class="flex items-center gap-2 text-green-600 font-bold">
+                                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                        </svg>
+                                        <span>Hệ thống an toàn. Không có cảnh báo.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Rooms Page -->
+                <section id="page-rooms" class="page-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left Column: Floor selector & Rooms (2/3 width) -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="panel">
+                                <div class="flex justify-between items-center mb-6 border-b border-amber-100/50 pb-4">
+                                    <div>
+                                        <h3 class="panel-title text-slate-900 font-extrabold text-lg">Quản Lý Phòng Theo Tầng</h3>
+                                        <p class="text-xs text-slate-400 mt-1">Chọn tầng để hiển thị và kiểm tra sơ đồ trạng thái phòng</p>
+                                    </div>
+                                    <button onclick="loadRoomsByFloor()"
+                                        class="p-2 border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl transition duration-200">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89H18v3z"></path></svg>
+                                    </button>
+                                </div>
+
+                                <div id="roomsGrid" class="space-y-6">
+                                    <!-- Floor Cards Selector -->
+                                    <div id="floorSelector" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+                                        <!-- Rendered dynamically -->
+                                    </div>
+
+                                    <!-- Selected Floor Container -->
+                                    <div id="selectedFloorContainer" class="border-t border-amber-100/50 pt-6 transition-all duration-300 opacity-0 transform translate-y-4">
+                                        <div class="mb-4 flex items-center justify-between">
+                                            <h4 id="selectedFloorTitle" class="text-base font-extrabold text-slate-900">Floor X Rooms</h4>
+                                            <span id="selectedFloorStats" class="text-xs font-bold text-amber-600 px-3 py-1 bg-amber-50 rounded-full">Y rooms</span>
+                                        </div>
+                                        <div id="selectedFloorRooms" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-10 gap-3">
+                                            <!-- Room cards render here -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Placeholder when no floor is selected -->
+                                    <div id="floorSelectPlaceholder" class="flex flex-col items-center justify-center py-16 text-slate-400 transition-all duration-300">
+                                        <div class="w-16 h-16 mb-4 bg-amber-50 rounded-full flex items-center justify-center text-amber-500">
+                                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                            </svg>
+                                        </div>
+                                        <span class="font-bold text-slate-800 text-base">Chọn tầng để xem danh sách phòng</span>
+                                        <span class="text-xs text-slate-400 mt-1">Chọn từ Tầng 1 đến Tầng 10 ở bảng trên</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Room Status Summary (1/3 width) -->
+                        <div class="space-y-6">
+                            <!-- Room Status Cards -->
+                            <div class="panel">
+                                <h3 class="panel-title mb-4">Trạng Thái Tổng Quan</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between p-3.5 bg-green-50/60 border border-green-200/60 rounded-xl">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-sm animate-pulse"></div>
+                                            <span class="text-xs font-bold text-green-800">Available (Phòng trống)</span>
+                                        </div>
+                                        <span id="roomsPage-available" class="text-sm font-black text-green-950">0</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3.5 bg-amber-50/50 border border-amber-200/50 rounded-xl">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm"></div>
+                                            <span class="text-xs font-bold text-amber-800">Occupied (Đã đặt)</span>
+                                        </div>
+                                        <span id="roomsPage-occupied" class="text-sm font-black text-amber-950">0</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3.5 bg-blue-50/60 border border-blue-200/60 rounded-xl">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm"></div>
+                                            <span class="text-xs font-bold text-blue-800">Cleaning (Đang dọn)</span>
+                                        </div>
+                                        <span id="roomsPage-cleaning" class="text-sm font-black text-blue-950">0</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3.5 bg-red-50/60 border border-red-200/60 rounded-xl">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-sm"></div>
+                                            <span class="text-xs font-bold text-red-800">Maintenance (Bảo trì)</span>
+                                        </div>
+                                        <span id="roomsPage-maintenance" class="text-sm font-black text-red-950">0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Legend/Note -->
+                            <div class="bg-gradient-to-br from-amber-50/80 to-amber-100/20 border border-amber-200/40 rounded-2xl p-5">
+                                <h4 class="text-xs font-extrabold text-amber-800 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Hướng dẫn nhanh
+                                </h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    Hệ thống hiển thị sơ đồ phòng khách sạn <b>Lộc Hotel</b> theo tầng. Mỗi ô vuông đại diện cho một phòng với trạng thái tương ứng:
+                                </p>
+                                <ul class="text-[11px] text-slate-550 mt-2 space-y-1 pl-4 list-disc">
+                                    <li><b>Xanh lá:</b> Sẵn sàng đón khách.</li>
+                                    <li><b>Vàng Gold:</b> Có khách đang lưu trú.</li>
+                                    <li><b>Xanh dương:</b> Đang dọn dẹp phòng.</li>
+                                    <li><b>Đỏ:</b> Đang bảo trì sửa chữa.</li>
+                                </ul>
+                                <p class="text-[11px] text-amber-600 mt-3 font-semibold">
+                                    * Click vào từng phòng để mở bảng điều khiển IoT chi tiết.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Room Detail Page -->
+                <section id="page-roomDetail" class="page-section hidden space-y-6">
+                    <div class="panel">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                            <div>
+                                <h3 class="panel-title mb-1">Room Detail</h3>
+                                <p class="text-sm text-slate-500">
+                                    Monitor sensors and control actuators for the selected room.
+                                </p>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <select id="roomSelect" class="border rounded-lg px-3 py-2 min-w-40">
+                                    <option value="101">Room 101</option>
+                                </select>
+
+                                <button onclick="loadRoomDetailPage()"
+                                    class="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white rounded-xl shadow-md shadow-amber-500/10 font-bold transition duration-200">
+                                    Load
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                        <div class="panel">
+                            <h3 class="panel-title">Room Information</h3>
+                            <div id="roomInfo" class="text-sm space-y-2 mt-4">
+                                <div class="loading-card">Loading room information...</div>
+                            </div>
+                        </div>
+
+                        <div class="xl:col-span-2 panel">
+                            <h3 class="panel-title">Latest Sensor Readings</h3>
+                            <div id="sensorCards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                <div class="loading-card">Loading sensors...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3 class="panel-title">Actuator Controls</h3>
+                        <div id="actuatorControls" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
+                            <div class="loading-card">Loading actuators...</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <div class="panel">
+                            <h3 class="panel-title mb-4">Temperature Trend</h3>
+                            <canvas id="temperatureChart" height="130"></canvas>
+                        </div>
+
+                        <div class="panel">
+                            <h3 class="panel-title">Sensor Summary</h3>
+                            <div id="summaryTable" class="overflow-x-auto mt-4">
+                                <div class="loading-card">Loading sensor summary...</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Booking Page -->
+                <section id="page-booking" class="page-section hidden space-y-6">
+                    <div class="rounded-3xl overflow-hidden bg-gradient-to-br from-amber-900 via-amber-950 to-stone-900 text-white shadow-xl">
+                        <div class="grid grid-cols-1 xl:grid-cols-2">
+                            <div class="p-8 xl:p-10">
+                                <p class="text-sm uppercase tracking-[0.22em] text-amber-300 font-bold">Guest Booking</p>
+                                <h3 class="text-3xl xl:text-4xl font-black mt-3 leading-tight">
+                                    Choose a room type and book your stay
+                                </h3>
+                                <p class="text-stone-200 mt-4 max-w-xl">
+                                    Guests only see hotel booking information. IoT controls are hidden from guest accounts.
+                                </p>
+                            </div>
+
+                            <div class="min-h-60 bg-cover bg-center"
+                                style="background-image: linear-gradient(90deg, rgba(15,23,42,0.2), rgba(15,23,42,0.0)), url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200');">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
+                            <div>
+                                <h3 class="panel-title mb-1">Available Room Types</h3>
+                                <p class="text-sm text-slate-500">
+                                    Standard, Deluxe, and VIP room categories. The system assigns an available room automatically.
+                                </p>
+                            </div>
+
+                            <button onclick="loadBookingPage()"
+                                class="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white rounded-xl shadow-md shadow-amber-500/10 font-bold transition duration-200">
+                                Refresh
+                            </button>
+                        </div>
+
+                        <div id="bookingRooms" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
+                            <div class="loading-card">Loading room types...</div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3 class="panel-title mb-4">My / Recent Bookings</h3>
+                        <div id="myBookings" class="overflow-x-auto">
+                            <div class="loading-card">Loading bookings...</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Energy Page -->
+                <section id="page-energy" class="page-section hidden space-y-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <div class="panel">
+                            <h3 class="panel-title mb-4">Energy by Floor</h3>
+                            <canvas id="energyPageFloorChart" height="140"></canvas>
+                        </div>
+
+                        <div class="panel">
+                            <h3 class="panel-title">Top Energy Consuming Rooms</h3>
+                            <div id="topEnergyRooms" class="mt-4 overflow-x-auto">
+                                <div class="loading-card">Loading top rooms...</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Alerts Page -->
+                <section id="page-alerts" class="page-section hidden space-y-6">
+                    <div class="panel">
+                        <div class="flex justify-between items-center mb-5 gap-4">
+                            <div>
+                                <h3 class="panel-title mb-1">System Alerts</h3>
+                                <p class="text-sm text-slate-500">
+                                    Smoke, motion, door, and system warnings from physical and virtual rooms.
+                                </p>
+                            </div>
+
+                            <button onclick="loadAlerts()"
+                                class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-700">
+                                Refresh
+                            </button>
+                        </div>
+
+                        <div id="alertsList" class="space-y-3">
+                            <div class="loading-card">Loading alerts...</div>
+                        </div>
+                    </div>
+                </section>
+        </main>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
+        <div id="bookingModalContent" class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-amber-200 dark:border-amber-800/40 scale-95 transition-all duration-300 transform flex flex-col max-h-[90vh]">
+            <!-- Header Image -->
+            <div class="relative h-44 w-full flex-shrink-0">
+                <img id="modalRoomImg" src="" class="w-full h-full object-cover" alt="Room Image">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+                <button onclick="closeBookingModal()" class="absolute top-4 right-4 bg-white/20 hover:bg-white/40 text-white w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-sm transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                <div class="absolute bottom-4 left-6">
+                    <h3 id="modalRoomName" class="text-2xl font-black text-white">Standard Room</h3>
+                    <p id="modalRoomPrice" class="text-amber-400 font-bold mt-0.5">$50/night</p>
+                </div>
+            </div>
+
+            <!-- Form Body (Scrollable if height constraint) -->
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Check-in</label>
+                        <input id="modalCheckIn" type="date"
+                            class="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Check-out</label>
+                        <input id="modalCheckOut" type="date"
+                            class="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Full Name (Họ tên)</label>
+                    <input id="modalGuestName" type="text" placeholder="Nguyễn Văn A"
+                        class="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Email</label>
+                        <input id="modalGuestEmail" type="email" placeholder="example@gmail.com"
+                            class="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Phone (SĐT)</label>
+                        <input id="modalGuestPhone" type="tel" placeholder="Phone Number"
+                            class="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Ghi chú (Notes)</label>
+                    <textarea id="modalGuestNotes" placeholder="Yêu cầu đặc biệt (ví dụ: giường phụ, check-in sớm...)" rows="2"
+                        class="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl px-3 py-2 text-sm text-slate-800 dark:text-slate-100 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                </div>
+            </div>
+
+            <!-- Footer Action -->
+            <div class="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex gap-3 flex-shrink-0">
+                <button onclick="closeBookingModal()" class="w-1/3 py-3 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Close
+                </button>
+                <button id="modalSubmitBtn" class="flex-1 py-3 bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-xl font-bold shadow-md shadow-amber-500/20 transition duration-200">
+                    Confirm Booking
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.CURRENT_USER = {
+            username: "{{ username }}",
+            role: "{{ role }}",
+            guestRoom: "{{ guest_room }}"
+        };
+    </script>
+
+    <script src="/static/dashboard.js?v=final-booking-2"></script>
+</body>
+</html>
